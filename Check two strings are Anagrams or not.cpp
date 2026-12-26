@@ -1,64 +1,52 @@
-#include<bits/stdc++.h>
-using namespace std;
+#include <algorithm>
+#include <array>
+#include <climits>
+#include <cstddef>
+#include <string>
+#include <string_view>
 
-// FIRST METHOD USING SORTING 
-// TIME COMPLEXITY-O(nlogn) SPACE COMPLEXITY-O(n)
-bool areanagram(string str1,string str2)
+// Sorting: O(n log n) time, O(n) space for the copies.
+// Compare exact bytes, including spaces and letter case.
+bool areanagram(std::string str1, std::string str2)
 {
-    int n1=str1.lenght();
-    int n2=str2.lenght();
+    if (str1.size() != str2.size()) return false;
 
-    if(n1!=n2) return false;
-
-    sort(str1.begin(),str1.end());
-    sort(str2.begin(),str2.end());
-
-    for(int i=0;i<n1;i++){
-        if(str[i]!=str[i]){
-            return false;
-        }
-        return true;
-    }
-
+    std::sort(str1.begin(), str1.end());
+    std::sort(str2.begin(), str2.end());
+    return str1 == str2;
 }
 
-// USING HASHING: TIME COMPLEXITY-O(n)  SPACE COMPLEXITY-O(n)
-#include<bits/stdc++.h>
-using namespace std;
-bool areanagrams(char* str1,char* str2){
-    int c1[256]={0};
-    int c2[256]={0};
-    
-    for(int i=0;str1[i] && str2[i];i++){
-        c1[str[i]]++;
-        c2[str[i]]++;
+// Two strings are permutations if every byte occurs equally often.
+// Counting takes O(n) time and constant space for a fixed alphabet.
+bool isPermutation(std::string_view first, std::string_view second)
+{
+    if (first.size() != second.size()) return false;
+
+    std::array<std::size_t, UCHAR_MAX + 1> counts{};
+    for (char ch : first) ++counts[static_cast<unsigned char>(ch)];
+    for (char byte : second) {
+        const auto ch = static_cast<unsigned char>(byte);
+        if (counts[ch] == 0) return false;
+        --counts[ch];
     }
-    
-    if(str1[i] || str2[i])
-        return false;
-    
-    for(int i=0;i<256;i++){
-        if(str1[i]!=str2[i])
-            return false;
-        return true;
-    }
+    return true;
 }
 
+// Keep the C-string version of the anagram check.
+bool areanagrams(const char* str1, const char* str2)
+{
+    return str1 && str2 && isPermutation(str1, str2);
+}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+// A pangram contains every English letter at least once, in either case.
+bool isPangram(const std::string& text)
+{
+    std::array<bool, 26> seen{};
+    for (char ch : text) {
+        if (ch >= 'a' && ch <= 'z') seen[ch - 'a'] = true;
+        if (ch >= 'A' && ch <= 'Z') seen[ch - 'A'] = true;
+    }
+    return std::all_of(seen.begin(), seen.end(), [](bool present) {
+        return present;
+    });
+}
